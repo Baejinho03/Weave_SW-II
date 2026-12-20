@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10251f">
+  <title>옷감 스캔</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='camera.css') }}">
+  <script src="{{ url_for('static', filename='camera.js') }}" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>옷감 스캔</h1>
+      <p>옷 한 벌의 원단이 중앙 사각형을 채우도록 비춰 주세요. 원단이 흐릿하면 휴대폰을 조금 뒤로 빼 주세요.</p>
+    </header>
+    <div class="preview">
+      <video id="preview" autoplay muted playsinline></video>
+      <div id="guide" class="guide" aria-hidden="true"></div>
+      <p id="placeholder">후면 카메라 미리보기</p>
+    </div>
+    <section class="result" aria-live="polite" aria-atomic="true">
+      <h2 id="result">카메라 대기 중</h2>
+      <p id="status">카메라를 켜면 소재 추정 결과가 여기에 표시됩니다.</p>
+    </section>
+    <button id="toggle" type="button">카메라 시작</button>
+    <button id="rescan" type="button" hidden>다시 스캔</button>
+    <details class="diagnostics">
+      <summary>테스트 진단</summary>
+      <dl>
+        <div><dt>1순위</dt><dd id="first-candidate">—</dd></div>
+        <div><dt>2순위</dt><dd id="second-candidate">—</dd></div>
+      </dl>
+      <p id="diagnostic-status">카메라를 켜면 프레임별 모델 점수가 표시됩니다.</p>
+      <button id="save-frame" type="button" disabled>분석 프레임 저장</button>
+    </details>
+    <p class="note">옷감의 외관으로 소재를 추정합니다. 혼용률은 의류 라벨을 확인하세요.</p>
+  </main>
+</body>
+</html>
