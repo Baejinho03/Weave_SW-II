@@ -1,0 +1,29 @@
+{
+  "name": "reweave",
+  "version": "2.7.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.16.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "build": "esbuild src/App.jsx --bundle --minify --external:/collection.png --outfile=public/app.js",
+    "watch": "npm run build -- --watch",
+    "test": "node tests/workflow.mjs && node tests/image-api.mjs && node tests/members.mjs && node tests/tailoring.mjs && node tests/catalog.mjs && node tests/venue.mjs && node tests/materials.mjs && node tests/pickups.mjs && node tests/mobile.mjs && node tests/link.mjs && node tests/shared-db.mjs",
+    "mobile": "node server.mjs --mobile --open",
+    "direct": "node server.mjs --direct --open",
+    "share": "node server.mjs --share --open",
+    "build:qr": "esbuild src/qr.mjs --bundle --platform=node --format=esm --minify --outfile=server/qr-bundle.mjs"
+  },
+  "dependencies": {
+    "mysql2": "^3.15.3",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "lucide-react": "^0.468.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.27.7",
+    "qrcode-generator": "^2.0.4"
+  }
+}
