@@ -1,0 +1,120 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {report} from '../src/report.mjs'
+process.env.DB_DRIVER='sqlite'
+process.env.SQLITE_FILE=':memory:'
+process.env.SEED_DEMO='true'
+const {init,transaction,closeDb}=await import('../server/database.mjs')
+const {api}=await import('../server/api.mjs')
+const {authenticate}=await import('../server/accounts.mjs')
+const signup={email:'sample@example.com',kind:'personal',name:'홍길동',phone:'01012345678',password:'sample-123'}
+const who={customer:'테스트',phone:signup.phone}
+const staff=(path,b={})=>api(path,b,true)
+const guest=(path,b={})=>api(path,b,false)
+const member=id=>(path,b={})=>api(path,b,false,id)
+const image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='
+await init()
+const first=await authenticate('signup',signup)
+const me=member(first),other=member(await authenticate('signup',{...signup,email:'buyer@example.com',kind:'business',company:'리폼'}))
+const user=async()=> (await me('home')).member
+await test('회원 인증, 직원 권한 분리, 중복과 잘못된 비밀번호 거부',async()=>{
+ assert.equal(await authenticate('signin',{...signup,email:'Sample@example.com'}),first)
+ await assert.rejects(authenticate('signup',signup),/사용 중/)
+ await assert.rejects(authenticate('signin',{...signup,password:'other-password'}),/확인/)
+ await assert.rejects(authenticate('signup',{...signup,kind:'staff'}))
+ await assert.rejects(me('manage',{staff:true}))
+ await assert.rejects(guest('profile',{memberId:first}))
+ const db=await transaction(sql=>sql('SELECT secret FROM members'))
+ assert.ok(db.every(x=>x.secret&&!x.secret.includes(signup.password)))
+ assert.notEqual(db[0].secret,db[1].secret)
+ assert.equal((await user()).secret,undefined)
+ await other('profile',{...signup,company:'의류',kind:'personal'})
+ assert.equal((await other('home')).member.kind,'business')
+})
+const {items}=await guest('home')
+const fabric=items.find(i=>i.route==='fabric')
+await test('찜과 장바구니 계정별 분리 및 수량 검증',async()=>{
+ await me('favorite',{id:fabric.id,active:true})
+ await me('cart',{id:fabric.id,qty:1})
+ await assert.rejects(me('cart',{id:fabric.id,qty:2}))
+ assert.equal((await user()).cart.length,1)
+ assert.equal((await user()).favorites.length,1)
+ const b=(await other('home')).member
+ assert.equal(b.cart.length+b.favorites.length,0)
+ assert.equal((await guest('home')).member,null)
+})
+await test('회원 주문 소유권과 비회원 주문 분리, 동시 예약 및 취소 복원',async()=>{
+ const input={itemId:fabric.id,qty:1,...who}
+ const results=await Promise.allSettled([me('order',input),me('order',input)])
+ assert.equal(results.filter(r=>r.status==='fulfilled').length,1)
+ const o=results.find(r=>r.status==='fulfilled').value
+ assert.equal((await user()).cart.length,0)
+ assert.equal((await me('lookup',o)).id,o.id)
+ await assert.rejects(guest('lookup',{...o,...who}))
+ await assert.rejects(other('cancel',{...o,...who,memberId:first}))
+ await me('cancel',o)
+ const g=await guest('order',{...input,memberId:first})
+ assert.equal((await user()).orders.length,1)
+ await guest('cancel',{...g,...who})
+})
+await test('보관함 비공개, 제출된 시안 별도 유지 및 앱 재초기화',async()=>{
+ const d=await me('saveDesign',{kind:'토트백',source:'AI 생성',tone:'블랙',prompt:'보라색',image})
+ await init()
+ const draft=await me('loadDesign',d)
+ assert.equal(draft.image,image)
+ await assert.rejects(other('loadDesign',d))
+ await assert.rejects(staff('image',{id:draft.photo}))
+ await assert.rejects(other('image',{id:draft.photo}))
+ await assert.rejects(other('removeDesign',d))
+ const o=await me('design',{...who,image,details:'제작',title:'가방'})
+ await me('removeDesign',d)
+ await assert.rejects(me('image',{id:draft.photo}))
+ const key={id:(await me('lookup',o)).photo}
+ assert.equal((await me('image',key)).content,image)
+ assert.equal((await staff('image',key)).content,image)
+ await assert.rejects(other('image',key))
+})
+await test('완료 매출, 미입력 직접비, 수정 이익, 재활용률과 재고',async()=>{
+ const {id}=await me('order',{...who,qty:1,itemId:fabric.id})
+ const cost={id,cost:3000}
+ await assert.rejects(staff('cost',cost))
+ for(const stage of ['접수','주문 확정','배송 중'])await staff('advance',{id,stage})
+ await assert.rejects(me('cost',cost))
+ const initial=report(await staff('manage'))
+ assert.equal(initial.missing,1)
+ assert.equal(initial.profit,null)
+ assert.equal(initial.total,fabric.price)
+ assert.equal(initial.months.at(-1).total,fabric.price)
+ assert.equal(initial.recycled,1)
+ assert.equal(initial.collected,15)
+ assert.equal(initial.failure,5)
+ assert.equal(initial.collections[0].kg,8.4)
+ assert.equal((await staff('manage')).items.find(x=>x.id===fabric.id).stock,0)
+ await staff('cost',cost)
+ assert.equal(report(await staff('manage')).profit,fabric.price-3000)
+ await staff('cost',{id,cost:10000})
+ assert.equal(report(await staff('manage')).profit,fabric.price-10000)
+ assert.equal(report(await staff('manage'),'2000-01').total,0)
+ assert.equal((await me('lookup',{id})).cost,undefined)
+})
+await test('한국 시간 월 경계, 주문별 중복 원본 집계 방지, 비용 0원 처리',()=>{
+ const data={bins:[],items:[],batches:[],orders:[0,1].map(i=>({route:'event',stage:'완료',itemId:'one',completed:Date.parse('2026-01-31T14:59Z')+60000*i,total:2000,cost:0}))}
+ const r=report(data,'2026-02',Date.parse('2026-02-01T00:00Z'))
+ assert.equal(r.recycled,1)
+ assert.equal(r.profit,2000)
+ assert.equal(r.months.at(-2).total,2000)
+ assert.equal(r.months.at(-1).total,2000)
+})
+await test('기업 견적 내역은 신청한 기업 계정에서만 저장',async()=>{
+ const wool=items.find(x=>x.route==='wool')
+ const o=await other('order',{...who,qty:1,itemId:wool.id})
+ await assert.rejects(other('quoteFile',o))
+ await staff('advance',{...o,reply:'배송 포함',total:15000})
+ await assert.rejects(me('quoteFile',o))
+ const quote=await other('quoteFile',o)
+ assert.equal(quote.total,15000)
+ assert.equal(quote.reply,'배송 포함')
+ await other('cancel',{id:o.id,stage:'견적 제안'})
+ await assert.rejects(other('quoteFile',o))
+})
+await closeDb()

@@ -1,0 +1,27 @@
+.pickupIntro{background:#eef5fb;border:1px solid #dde9f4;border-radius:20px;padding:26px 30px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.pickupIntroLead{display:flex;align-items:center;gap:15px}
+.pickupIntroLead h2{font-size:24px;color:#17375c}
+.pickupIntroLead p{font-size:14px;margin-top:5px}
+.pickupIcon{display:grid;place-items:center;width:60px;height:60px;flex-shrink:0;background:#dbeafe;color:#1855dd;border-radius:16px}
+.pickupSteps{display:flex;align-items:center;gap:12px;color:#7892ac}
+.pickupSteps>div{display:flex;flex-direction:column;align-items:center;gap:7px;color:#234a78;font-size:13px}
+.pickupColumns{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(310px,1fr);gap:24px;align-items:start}
+.pickupRight{min-width:0}
+.pickupMaterials{display:flex;flex-direction:column;gap:9px;color:#3b4960;font-size:14px}
+.pickupMaterials>div{display:flex;flex-wrap:wrap;gap:7px}
+.pickupMaterials button{padding:8px 14px;border:1px solid var(--line);border-radius:20px;font-weight:600;background:white}
+.pickupMaterials button[aria-pressed=true]{color:var(--blue);border-color:var(--blue);background:#eff5ff}
+.pickupGuide{background:#f8fafc}
+.pickupGuide ul{margin:0;padding-left:19px;display:grid;gap:8px;color:#506075;line-height:1.65;font-size:14px}
+.pickupBadge{display:inline-flex;white-space:nowrap;border-radius:7px;background:#edf2f8;color:#52627a;font-weight:700;font-size:13px;padding:6px 10px}
+.pickupBadge.scheduled{background:#e8efff;color:#174dbb}.pickupBadge.complete{background:#def5e9;color:#16724c}.pickupBadge.cancelled{background:#f5e8e8;color:#a33939}
+.pickupDetails dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px;background:#f7f9fc;border:1px solid #e9eef4;border-radius:12px}
+.pickupDetails dl>div{min-width:0;display:flex;flex-direction:column;gap:4px}.pickupDetails dt{font-size:12px;color:#68778a}.pickupDetails dd{font-size:14px;font-weight:600;margin:0;overflow-wrap:anywhere;line-height:1.55}
+.pickupHistory{display:grid;gap:14px}.pickupHistory>div{display:flex;gap:12px;align-items:start}.historyDot{margin-top:7px;flex-shrink:0;border-radius:50%;width:9px;height:9px;background:#477de1}
+.pickupHistory p{font-size:13px}.pickupHistory small{display:block;color:#68778a;font-size:12px;margin-top:3px}.pickupCancel{margin-top:20px}
+.pickupHistoryList{display:grid;gap:9px}.pickupListButton{justify-content:space-between;text-align:left;border:1px solid var(--line);border-radius:10px;padding:12px;gap:8px}.pickupListButton span:first-child{flex:1;min-width:0}.pickupListButton b,.pickupListButton small{display:block}.pickupListButton small{color:#64748b;margin-top:4px;font-size:12px}
+.pickupAdminCounts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0}.pickupAdminCounts button{border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:start;padding:16px 20px;gap:7px}.pickupAdminCounts button[aria-pressed=true]{border-color:#5488dc;background:#edf4ff}.pickupAdminCounts span{color:#566780}.pickupAdminCounts strong{font-size:25px;color:#1855dd}.pickupAdminRecord p svg{vertical-align:middle;margin-right:3px;color:#7489a5}
+.bar{gap:clamp(15px,2.8vw,42px)}nav{gap:clamp(13px,1.9vw,28px)}nav a{white-space:nowrap}
+@media(max-width:1050px){.bar{gap:16px}nav{gap:15px}nav a{font-size:14px}}
+@media(max-width:900px){.bar{height:auto;flex-wrap:wrap;gap:0;padding-top:14px}nav{order:3;width:100%;height:52px;justify-content:space-between;gap:15px;overflow-x:auto;scrollbar-width:none}nav a{flex-shrink:0}.right{margin-left:auto}.pickupColumns{grid-template-columns:1fr}.pickupIntro{gap:20px}.pickupSteps{width:100%;justify-content:space-between}.pickupAdminRecord{max-width:100%}}
+@media(max-width:500px){.pickupIntro{padding:18px}.pickupIntroLead h2{font-size:20px}.pickupIcon{width:46px;height:46px}.pickupIcon svg{width:23px}.pickupSteps{gap:6px}.pickupSteps>div{font-size:11px}.pickupSteps>svg{width:13px}.pickupAdminCounts{grid-template-columns:1fr 1fr}.pickupDetails dl{grid-template-columns:1fr 1fr;gap:10px}.pickupAdminCounts strong{font-size:20px}.pickupColumns{gap:6px}}

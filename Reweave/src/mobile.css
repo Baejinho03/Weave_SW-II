@@ -1,0 +1,86 @@
+/* Keep hover-sized desktop controls, give touch inputs room on phones. */
+@media(max-width:840px){
+  html { -webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-block:12px }
+  .wrap { max-width:calc(100% - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px) - 24px) }
+  .bar {padding-top:8px}
+  .bar .right {gap:2px}
+  .bar .right a {min-width:44px;min-height:44px}
+  .cartlink b {top:0;right:0}
+  nav a, .soft,.primary,.upload,.filters button,.icon,.stepper button,.joinline button {min-height:44px}
+  .icon,.stepper button {min-width:44px}
+  input:not([type=checkbox]),select,textarea,.sort select,.search input {font-size:16px}
+  input[type=date] {min-height:46px;max-width:100%;-webkit-appearance:none}
+  .search,.sort {height:46px;min-width:0}
+  .search input {min-width:0;max-width:100%}
+  .sort select {width:106px}
+  .filters {scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#ccd9eb transparent}
+  .filters button {scroll-snap-align:start;white-space:nowrap}
+  .filters::-webkit-scrollbar {height:3px}
+  .filters::-webkit-scrollbar-thumb {background:#ccd9eb;border-radius:4px}
+  .heart{height:40px;width:40px;top:6px;right:6px}
+  .heart svg{width:18px;height:18px}
+  .shade {padding:8px;overscroll-behavior:contain}
+  .modal {max-height:94vh;max-height:94dvh;overscroll-behavior:contain;padding:0 18px max(20px,env(safe-area-inset-bottom));scroll-padding-top:65px}
+  .modal>.between:first-child {position:sticky;top:0;z-index:4;background:white;flex-wrap:nowrap;padding:8px 0;margin-bottom:14px;border-bottom:1px solid #e1e6ed}
+  .modal>.between:first-child .icon{margin-right:-6px}
+  .two,.two>*,.between>*,.studio>*,.form>*,.record>*,.detail>*,.dashboard,.row,.identity>div {min-width:0;max-width:100%}
+  .form .row,.record .row,.heading .row,.toolbar .row,.identity .row,.librarygrid .row {flex-wrap:wrap;gap:8px}
+  .record .row>.soft,.record .row>.primary,.form .row>.primary,.form .row>.soft,.upload {padding-inline:12px}
+  .primary,.soft,.upload {white-space:normal;max-width:100%;line-height:1.4;text-align:center}
+  .studio>.form fieldset>.row>* {flex:1 1 auto}
+  .receipt-number {user-select:all;-webkit-user-select:all}
+  .toast {bottom:max(18px,env(safe-area-inset-bottom))}
+  .preview {max-width:min(100%,400px,46vh);max-width:min(100%,400px,46dvh)}
+  .dash table {table-layout:fixed}
+  .stats+.filters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;overflow:visible}
+  .stats+.filters button:first-child {grid-column:1/-1}
+  .stats+.filters button {width:100%;border-radius:10px;white-space:normal}
+  .dash .between {gap:8px}
+  footer{padding-bottom:calc(25px + env(safe-area-inset-bottom))}
+}
+@media(max-width:650px){
+  .hero {background-position:40% 0}
+  .hero:before{background:linear-gradient(90deg,#b6d0e8 0%,#b6d0e8ed 35%,#b6d0e850 57%,transparent 66%)}
+  .hero .primary{min-height:44px}
+  .heroText h1{font-size:clamp(22px,6.6vw,36px)}
+  .bar .right a{width:43px;min-width:43px}
+  .filters button {font-size:14px}
+  .form .row>.soft,.upload{font-size:14px}
+  .marketheading{margin-top:25px}
+  .search{padding:0 9px;gap:6px}
+  .sort{padding-inline:10px}
+  .tools .search input{font-size:16px}
+  .tools .search input::placeholder{font-size:13px}
+  .two:has(input[type=tel]),.two:has(input[type=date]){grid-template-columns:minmax(0,1fr)}
+  .detail .photo{max-width:min(51vw,195px)}
+  .preview img{max-height:100%}
+  .lineinfo>div:last-child{min-width:0}
+  .right .stafflink svg{width:21px;height:21px}
+}
+@media(max-width:375px){
+  .bar .right{gap:0}
+  .bar .right a{min-width:40px;width:40px}
+  .bar .logo{gap:5px}
+  nav a{font-size:14px}
+  .sort select {width:95px}
+  .sort svg {width:13px;right:7px}
+  .tools .search input::placeholder{font-size:12px}
+  .two{grid-template-columns:minmax(0,1fr)}
+  .stats button{padding:12px 8px}
+  .dash .totals{grid-template-columns:1fr;gap:12px}
+  .dash .totals strong{display:inline;margin-left:10px}
+  .dash .bars{gap:2px}
+  .dash .pane{padding:12px}
+  .dash td,.dash th{font-size:11px}
+}
+@media(max-width:840px) {
+  .pickupPage fieldset,.pickupColumns>*,.pickupIntroLead>div,.pickupRight { min-width:0 }
+  .pickupMaterials button,.pickupListButton { min-height:44px }
+  .stats+.filters button:first-child {grid-column:auto}
+}
+@media(max-width:500px) {
+  .bar nav {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 4px;height:auto;padding:3px 0}
+  .bar nav a {font-size:14px;justify-content:center;min-height:44px}
+  .bar nav .current {background:#edf4ff;border-radius:9px}
+  .bar nav .current:after {display:none}
+}
