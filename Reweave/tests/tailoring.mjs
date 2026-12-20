@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {cut,fits,estimate,detectMaterial,complexity} from '../src/tailoring.mjs'
+process.env.DB_DRIVER='sqlite'
+process.env.SQLITE_FILE=':memory:'
+process.env.SEED_DEMO='true'
+const {init,closeDb}=await import('../server/database.mjs')
+const {api}=await import('../server/api.mjs')
+const {authenticate}=await import('../server/accounts.mjs')
+const staff=(path,b={})=>api(path,b,true)
+const web=(path,b={})=>api(path,b,false)
+const spec={kind:'토트백',width:35,height:40,material:'데님',tone:'블루',level:'기본'}
+const match=extra=>web('match',{...spec,...extra})
+const image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='
+const phone='01012345678'
+const submit=(choice,options=spec)=>web('design',{spec:options,choice,customer:'테스트',phone,image,title:'토트백 맞춤 제작',details:'포켓 추가',total:1})
+const lookup=({id})=>web('lookup',{id,phone})
+const quote=(o,itemId,extra)=>staff('advance',{...o,itemId,total:26000,reply:'확인 완료',...extra})
+await init()
+const items=(await staff('manage')).items
+const denim=items.find(x=>x.fabric==='데님')
+const black=items.find(x=>x.shade==='블랙')
+const small=items.find(x=>x.shade==='네이비')
+await test('시접, 몸판 수, 회전 배치 및 면적만 충분한 원단 제외',()=>{
+ assert.deepEqual(cut(spec),{w:37,h:42,panels:2,area:3108})
+ for(const [cmW,cmH] of [[74,42],[42,74],[37,84],[84,37]])assert.ok(fits(spec,{cmW,cmH}))
+ assert.ok(!fits(spec,{cmW:60,cmH:60}))
+ assert.ok(!fits(spec,{cmW:73,cmH:42}))
+ assert.ok(fits({...spec,kind:'앞치마'},{cmW:37,cmH:42}))
+ assert.equal(detectMaterial('데님 조각을 이어 붙이고'),'데님')
+ assert.equal(detectMaterial('앞면에 단추'),'무관')
+ assert.equal(detectMaterial('실크 리본'),'실크')
+ assert.equal(detectMaterial('린넨'),'무관')
+})
+await test('기본색 중심 순위, 품질, 미실측 및 판매용 원단 제외',async()=>{
+ const {matches}=await match()
+ assert.equal(matches[0].itemId,denim.id)
+ assert.equal(matches[0].score,91)
+ assert.equal(matches.length,2)
+ assert.ok(matches.every(x=>!x.photo&&!x.spec&&!x.brand&&!x.name))
+ assert.equal((await match({tone:'블랙'})).matches[0].itemId,black.id)
+ assert.equal((await match({width:200})).matches.length,0)
+ await assert.rejects(match({height:0}))
+ await assert.rejects(match({level:'unknown'}))
+ await assert.rejects(web('measure',denim))
+ await assert.rejects(staff('measure',{...denim,id:items.find(i=>i.route==='fabric').id}))
+ await assert.rejects(staff('measure',{...denim,cmW:-1}))
+})
+await test('가격 표준, 난이도, 보강비 및 면적에 따른 계산',()=>{
+ assert.equal(estimate(spec,denim).total,25000)
+ assert.equal(estimate(spec,black).total,27500)
+ assert.equal(estimate({...spec,level:complexity[1]},denim).total,30000)
+ assert.ok(estimate({...spec,width:45},denim).total>25000)
+})
+await test('변경된 실측에 대한 재확인, 서버 가격 재계산 및 신청 내역 유지',async()=>{
+ const choice=(await match()).matches[0]
+ await staff('measure',{...denim,cmW:83})
+ await assert.rejects(submit(choice),/변경/)
+ await staff('measure',denim)
+ const o=await submit({...choice,price:{total:1},score:100})
+ await init()
+ const before=await lookup(o)
+ assert.equal(before.plan.price.total,25000)
+ assert.equal(before.plan.piece.score,91)
+ assert.equal(before.total,0)
+ await assert.rejects(quote(o,small.id,{fabricConfirmed:true}))
+ await assert.rejects(quote(o,black.id))
+ await quote(o,black.id,{fabricConfirmed:true})
+ const after=await lookup(o)
+ assert.equal(after.plan.piece.itemId,denim.id)
+ assert.equal(after.plan.assigned.itemId,black.id)
+ assert.equal(after.total,26000)
+ assert.equal(after.plan.price.total,25000)
+ await web('cancel',{id:o.id,phone,stage:'견적 제안'})
+})
+await test('동시 견적에서 재고 중복 배정 차단, 취소 복구',async()=>{
+ const choice=(await match()).matches[0]
+ const a=await submit(choice),b=await submit(choice)
+ const res=await Promise.allSettled([quote(a,denim.id),quote(b,denim.id)])
+ assert.equal(res.filter(x=>x.status==='fulfilled').length,1)
+ assert.ok(!(await match()).matches.some(x=>x.itemId===denim.id))
+ await assert.rejects(staff('measure',denim))
+ await assert.rejects(submit(choice))
+ const ok=[a,b][res.findIndex(x=>x.status==='fulfilled')]
+ await web('cancel',{id:ok.id,phone,stage:'견적 제안'})
+ assert.equal((await match()).matches[0].itemId,denim.id)
+})
+await test('실측 미등록은 추천에서 제외하고 실물 확인 후 수동 배정',async()=>{
+ const pending=items.find(x=>x.route==='pending')
+ await staff('inspect',{...pending,material:'실크',checked:true,inspection:'가공 가능',route:'custom'})
+ const o=await submit(null,{...spec,width:180})
+ assert.equal((await lookup(o)).plan.piece,null)
+ await assert.rejects(quote(o,pending.id))
+ await quote(o,pending.id,{fabricConfirmed:true})
+ assert.ok((await lookup(o)).plan.assigned.manual)
+})
+await test('보관한 시안에 규격과 난이도 유지',async()=>{
+ const user=await authenticate('signup',{email:'design@test.example',phone,password:'sample123',name:'시연',kind:'personal'})
+ const my=(path,b)=>api(path,b,false,user)
+ const d=await my('saveDesign',{spec,kind:spec.kind,tone:spec.tone,image,source:'간편 시안',prompt:'블루 데님'})
+ assert.deepEqual((await my('loadDesign',d)).options,spec)
+ await my('removeDesign',d)
+ await assert.rejects(my('loadDesign',d))
+})
+await closeDb()

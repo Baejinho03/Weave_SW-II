@@ -1,0 +1,27 @@
+.marketgrid,.marketgrid article{min-width:0}
+.marketgrid .card{white-space:normal}
+.marketgrid .photo{aspect-ratio:1;object-fit:cover}
+.marketgrid .card h3{margin-bottom:5px}
+.marketgrid .cardmeta,.marketgrid .floorprice{display:block;font-size:14px;color:#65758c;line-height:1.6}
+.marketgrid .cardmeta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:9px}
+.marketunit{color:#55657b;font-size:14px;font-weight:500}
+.marketgrid .floorprice{margin-top:3px;font-size:13px}
+.categories{margin-bottom:10px}
+.textiletools{max-width:600px;margin:16px 0 22px}
+.textiletools label{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:13px}
+.textiletools select{padding:9px 11px}
+.resultcount{font-size:14px;margin-bottom:18px;color:#647185;gap:6px}
+.resultcount b{color:#1855dd;font-variant-numeric:tabular-nums}
+.showmore{display:flex;justify-content:center;margin:40px 0 0}
+.showmore .soft{width:min(320px,100%);height:48px}
+@media(max-width:650px){
+ .categories{flex-wrap:wrap;gap:6px;padding:0 0 6px}
+ .categories button{padding:7px 12px}
+ .textiletools{grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0 17px}
+ .textiletools label{display:flex;align-items:stretch;gap:7px;font-size:13px}
+ .textiletools select{font-size:14px}
+ .marketgrid .cardmeta,.marketunit,.marketgrid .floorprice,.resultcount{font-size:12px}
+ .marketgrid .cardmeta{margin-bottom:4px}
+ .resultcount{margin-bottom:14px}
+ .marketgrid .category{font-size:12px}
+}
